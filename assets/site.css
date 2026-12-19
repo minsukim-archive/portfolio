@@ -120,6 +120,31 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bar__ink { position: absolute; left: 0; bottom: 2px; width: 1px; height: 1px; background: var(--ink); transform-origin: left; opacity: 0; transition: transform .55s var(--ease-o), opacity .3s; pointer-events: none; }
 .bar__yr { color: var(--ink-3); }
 
+/* Work 서브탭 — 누르면 목차로 · 올리면 프로젝트 바로가기(목차 줄처럼 번호가 뒤집힌다) */
+.bar__drop { position: relative; display: flex; }
+.bar__sub {
+  position: absolute; top: 100%; left: -16px;
+  padding-top: calc(var(--bar) / 2 - 14px);  /* 막대 밑선에 붙인다 · 이 틈도 마우스가 지나는 길 */
+  opacity: 0; visibility: hidden; translate: 0 -6px;
+  transition: opacity .18s ease .1s, translate .18s ease .1s, visibility 0s linear .28s;
+}
+.bar__sub ul { list-style: none; margin: 0; padding: 6px 0; min-width: 320px; background: var(--paper); border: 1px solid var(--rule); border-top-color: var(--ink); }
+.bar__nav .bar__sub a { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 11px 16px; color: var(--ink-2); transition: background-color .2s, color .2s; }
+.bar__sub .no { font: 400 11px/1 var(--f-mono); color: var(--ink-3); justify-self: start; padding: 4px 5px 3px; margin: -4px 0 -3px -5px; transition: color .2s, background-color .2s; }
+.bar__sub b { font: 400 13px/1.2 var(--f-disp); letter-spacing: 0.06em; white-space: nowrap; transition: translate .45s var(--ease-o); }
+.bar__sub b.ko { font-family: var(--f-sans); font-weight: 500; letter-spacing: -0.01em; }
+.bar__sub .yr { font: 400 11px/1 var(--f-mono); color: var(--ink-3); }
+.bar__nav .bar__sub a:hover, .bar__nav .bar__sub a:focus-visible { background: var(--plane); color: var(--ink); }
+.bar__sub a:hover .no, .bar__sub a:focus-visible .no { background: var(--ink); color: var(--paper); }
+.bar__sub a:hover b, .bar__sub a:focus-visible b { translate: 4px 0; }
+.bar__nav .bar__sub a.is-on, .bar__sub a.is-on .no { color: var(--ink); }
+@media (hover: hover) {
+  .bar__drop:hover > a { color: var(--ink); }
+  .bar__drop:hover .bar__sub { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .22s ease, translate .45s var(--ease-o), visibility 0s; }
+}
+.bar__drop:has(:focus-visible) .bar__sub { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .22s ease, translate .45s var(--ease-o), visibility 0s; }
+.bar__drop.is-shut .bar__sub { opacity: 0; visibility: hidden; transition: none; }
+
 /* ── 왼쪽 세로 머리글(PDF 의 「THE INVISIBLE GARDEN .003」) ── */
 .rail { display: none; }
 @media (min-width: 1280px) {

@@ -74,7 +74,8 @@
   const railT = $('.rail__t');
   const railN = $('.rail__n');
   const nav = $('.bar__nav');
-  const navLinks = $$('.bar__nav a');
+  const navLinks = $$('.bar__nav > a, .bar__drop > a');
+  const subLinks = $$('.bar__sub a');
   const ink = document.createElement('span');
   ink.className = 'bar__ink';
   ink.setAttribute('aria-hidden', 'true');
@@ -83,8 +84,19 @@
     const a = navLinks.find((x) => x.classList.contains('is-on'));
     if (!a) { ink.style.opacity = '0'; return; }
     ink.style.opacity = '1';
-    ink.style.transform = 'translateX(' + a.offsetLeft + 'px) scaleX(' + a.offsetWidth + ')';
+    ink.style.transform = 'translateX(' + (a.getBoundingClientRect().left - nav.getBoundingClientRect().left) + 'px) scaleX(' + a.offsetWidth + ')';
   };
+
+  // ── Work 서브탭 — 누르면 닫고, 마우스 · 포커스가 떠나면 다시 열 수 있게
+  const drop = $('.bar__drop');
+  if (drop) {
+    $$('a', drop).forEach((a) => a.addEventListener('click', () => { a.blur(); drop.classList.add('is-shut'); }));
+    const reopen = (e) => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('is-shut'); };
+    drop.addEventListener('mouseleave', () => drop.classList.remove('is-shut'));
+    drop.addEventListener('focusin', reopen);
+    drop.addEventListener('focusout', reopen);
+    drop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { drop.classList.add('is-shut'); $('a', drop).focus(); } });
+  }
   window.addEventListener('resize', moveInk);
   document.fonts?.ready.then(moveInk);
 
@@ -107,6 +119,8 @@
     swap(railN, el.dataset.sheet ? '.' + el.dataset.sheet : '');
     const sec = el.closest('[data-nav]')?.dataset.nav;
     navLinks.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + sec));
+    const pid = el.closest('.project')?.id;
+    subLinks.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + pid));
     moveInk();
   };
   if ('IntersectionObserver' in window) {
