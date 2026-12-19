@@ -1,0 +1,55 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Build
+        run: |
+          pip install --quiet fonttools brotli
+          mkdir _site
+          cp -r index.html assets _site/
+          # Pretendard: 페이지에 실제로 나오는 글자만 남긴다 (2MB → 약 140KB)
+          cat index.html assets/site.css assets/site.js > chars.txt
+          pyftsubset assets/fonts/PretendardVariable.woff2 \
+            --text-file=chars.txt \
+            --unicodes='U+0020-007E,U+00B0,U+00B2,U+00B7,U+00D7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+2032,U+2033,U+2190,U+2192,U+2197,U+2715' \
+            --layout-features='*' --name-IDs='*' --notdef-outline \
+            --flavor=woff2 \
+            --output-file=_site/assets/fonts/PretendardVariable.woff2
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
